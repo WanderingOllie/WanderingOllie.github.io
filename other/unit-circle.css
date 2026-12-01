@@ -185,6 +185,7 @@ h1 {
     font-family: var(--serif);
     font-size: clamp(38px, 11vw, 56px);
     line-height: 1;
+    height: 1.7em;
     display: flex;
     align-items: center;
     justify-content: center;
