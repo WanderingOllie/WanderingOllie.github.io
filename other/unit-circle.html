@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Circle Drill</title>
+    <meta name="description" content="A timed drill for memorizing the unit circle.">
+    <link rel="stylesheet" href="unit-circle.css">
+    <script src="/js/unitCircle.js" defer></script>
+</head>
+
+<body>
+    <main>
+        <h1>Unit Circle Drill</h1>
+
+        <!-- ============ SETUP ============ -->
+        <section id="setup" class="card">
+            <p class="label">Mode</p>
+            <div class="chips" id="modeChips">
+                <button class="chip" data-mode="normal" aria-pressed="true">Normal<small>sin · cos · tan</small></button>
+                <button class="chip" data-mode="recip" aria-pressed="false">Reciprocals<small>sec · csc · cot</small></button>
+                <button class="chip" data-mode="advanced" aria-pressed="false">Advanced<small>all six</small></button>
+            </div>
+
+            <p class="label">Length</p>
+            <div class="chips" id="timeChips">
+                <button class="chip" data-secs="60" aria-pressed="true">1 minute</button>
+                <button class="chip" data-secs="180" aria-pressed="false">3 minutes</button>
+            </div>
+
+            <p class="label">Angles shown as</p>
+            <div class="chips" id="unitChips">
+                <button class="chip" data-unit="rad" aria-pressed="true">Radians</button>
+                <button class="chip" data-unit="deg" aria-pressed="false">Degrees</button>
+            </div>
+
+            <button class="start" id="startBtn">Start</button>
+        </section>
+
+        <!-- ============ PLAY ============ -->
+        <section id="play" hidden>
+            <div class="hud">
+                <div class="stat time">
+                    <div class="k">Time</div>
+                    <div class="v" id="vTime">1:00</div>
+                </div>
+                <div class="stat">
+                    <div class="k">Score</div>
+                    <div class="v" id="vScore">0</div>
+                </div>
+                <div class="stat streak">
+                    <div class="k">Streak</div>
+                    <div class="v" id="vStreak">0</div>
+                </div>
+            </div>
+            <div class="bar"><i id="barFill"></i></div>
+
+            <div class="stage" id="stage">
+                <div class="prompt" id="prompt" aria-live="polite"></div>
+                <div class="sgn" id="sgn"></div>
+                <div class="verdict" id="verdict" aria-live="polite"></div>
+            </div>
+
+            <div class="pad" id="padCore"></div>
+            <div class="pad pad-row" id="padExtra"></div>
+            <div class="pad pad-row pad-actions" id="padActions"></div>
+
+            <button class="quit" id="quitBtn">End run early</button>
+            <p class="kbd-note"><b>0</b> and <b>1</b> answer 0 and 1 · <b>2</b>&ndash;<b>9</b> follow the key labels ·
+                <b>&minus;</b> negates · <b>U</b> for undefined
+            </p>
+        </section>
+
+        <!-- ============ RESULTS ============ -->
+        <section id="results" class="card" hidden>
+            <h2>Time&rsquo;s up</h2>
+            <div class="grid4">
+                <div class="stat">
+                    <div class="k">Score</div>
+                    <div class="v" id="rScore">0</div>
+                </div>
+                <div class="stat streak">
+                    <div class="k">Best streak</div>
+                    <div class="v" id="rStreak">0</div>
+                </div>
+                <div class="stat">
+                    <div class="k">Accuracy</div>
+                    <div class="v" id="rAcc">0%</div>
+                </div>
+                <div class="stat">
+                    <div class="k">Per min</div>
+                    <div class="v" id="rRate">0</div>
+                </div>
+            </div>
+            <div class="missed" id="missed" hidden>
+                <p class="label">Worth another look</p>
+                <div class="misslist" id="misslist"></div>
+            </div>
+            <div class="row">
+                <button class="start" id="againBtn">Play again</button>
+                <button class="start ghost" id="backBtn">Settings</button>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>
