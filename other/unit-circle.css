@@ -8,7 +8,7 @@
     --amber: #e0b155;
     --good: #67d8a0;
     --bad: #e98585;
-    --serif: ui-serif, "Iowan Old Style", Georgia, "Times New Roman", serif;
+    --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Cambria, "Times New Roman", serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -424,6 +424,7 @@ h1 {
 
 /* ---------- small screens ---------- */
 @media (max-width:520px) {
+
     /* keep 5 across on phones; just tighten the keys a little */
     .pad {
         gap: 6px

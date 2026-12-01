@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arithmetic Drill</title>
+    <meta name="description" content="A timed mental arithmetic drill.">
+    <link rel="stylesheet" href="arithmetic.css">
+    <script src="/js/arithmetic.js" defer></script>
+</head>
+
+<body>
+    <main>
+        <h1>Arithmetic Drill</h1>
+
+        <!-- ============ SETUP ============ -->
+        <section id="setup" class="card">
+            <p class="label">Operations</p>
+            <div class="chips" id="opChips">
+                <button class="chip" data-op="add" aria-pressed="true">Addition<small>a + b</small></button>
+                <button class="chip" data-op="sub" aria-pressed="true">Subtraction<small>a &minus; b</small></button>
+                <button class="chip" data-op="mul" aria-pressed="true">Multiplication<small>a &times; b</small></button>
+                <button class="chip" data-op="div" aria-pressed="true">Division<small>a &divide; b</small></button>
+            </div>
+
+            <div class="group" id="addGroup">
+                <p class="label">Addition &amp; subtraction</p>
+                <div class="chips" id="addChips">
+                    <button class="chip" data-level="easy">Easy<small>2&ndash;20</small></button>
+                    <button class="chip" data-level="standard">Standard<small>2&ndash;100</small></button>
+                    <button class="chip" data-level="hard">Hard<small>10&ndash;999</small></button>
+                </div>
+            </div>
+
+            <div class="group" id="mulGroup">
+                <p class="label">Multiplication &amp; division</p>
+                <div class="chips" id="mulChips">
+                    <button class="chip" data-level="tables">Tables<small>2&ndash;12&thinsp;&times;&thinsp;2&ndash;12</small></button>
+                    <button class="chip" data-level="standard">Standard<small>2&ndash;12&thinsp;&times;&thinsp;2&ndash;100</small></button>
+                    <button class="chip" data-level="hard">Hard<small>2&ndash;25&thinsp;&times;&thinsp;2&ndash;100</small></button>
+                </div>
+            </div>
+
+            <p class="label">Negative numbers</p>
+            <div class="chips" id="negChips">
+                <button class="chip" data-neg="off">Off</button>
+                <button class="chip" data-neg="on">On</button>
+            </div>
+
+            <p class="label">Length</p>
+            <div class="chips" id="timeChips">
+                <button class="chip" data-secs="60">1 minute</button>
+                <button class="chip" data-secs="180">3 minutes</button>
+            </div>
+
+            <p class="err" id="setupErr" aria-live="polite"></p>
+            <button class="start" id="startBtn">Start</button>
+            <p class="credit">Inspired by <a href="https://arithmetic.zetamac.com/" target="_blank" rel="noopener">arithmetic.zetamac.com</a>.</p>
+        </section>
+
+        <!-- ============ PLAY ============ -->
+        <section id="play" hidden>
+            <div class="hud">
+                <div class="stat time">
+                    <div class="k">Time</div>
+                    <div class="v" id="vTime">1:00</div>
+                </div>
+                <div class="stat">
+                    <div class="k">Score</div>
+                    <div class="v" id="vScore">0</div>
+                </div>
+            </div>
+            <div class="bar"><i id="barFill"></i></div>
+
+            <div class="stage">
+                <div class="prompt" id="prompt" aria-live="polite"></div>
+                <div class="entry" id="entry" aria-live="polite"></div>
+            </div>
+
+            <div class="pad" id="pad">
+                <button class="key" data-key="1">1</button>
+                <button class="key" data-key="2">2</button>
+                <button class="key" data-key="3">3</button>
+                <button class="key" data-key="4">4</button>
+                <button class="key" data-key="5">5</button>
+                <button class="key" data-key="6">6</button>
+                <button class="key" data-key="7">7</button>
+                <button class="key" data-key="8">8</button>
+                <button class="key" data-key="9">9</button>
+                <button class="key neg" data-key="neg" id="negBtn" aria-pressed="false" aria-label="Negate">&plusmn;</button>
+                <button class="key" data-key="0">0</button>
+                <button class="key del" data-key="del" aria-label="Delete">&#9003;</button>
+            </div>
+
+            <button class="quit" id="quitBtn">End run early</button>
+            <p class="kbd-note">Type with the <b>number keys</b> · <b>&minus;</b> negates ·
+                <b>Backspace</b> deletes · <b>Esc</b> clears
+            </p>
+        </section>
+
+        <!-- ============ RESULTS ============ -->
+        <section id="results" class="card" hidden>
+            <h2>Time&rsquo;s up</h2>
+            <div class="grid4">
+                <div class="stat">
+                    <div class="k">Score</div>
+                    <div class="v" id="rScore">0</div>
+                </div>
+                <div class="stat good">
+                    <div class="k">Per min</div>
+                    <div class="v" id="rRate">0</div>
+                </div>
+                <div class="stat">
+                    <div class="k">Average</div>
+                    <div class="v" id="rAvg">&mdash;</div>
+                </div>
+                <div class="stat">
+                    <div class="k">Fastest</div>
+                    <div class="v" id="rBest">&mdash;</div>
+                </div>
+            </div>
+            <div class="slowest" id="slowest" hidden>
+                <p class="label">Slowest problems</p>
+                <div class="slowlist" id="slowlist"></div>
+            </div>
+            <div class="row">
+                <button class="start" id="againBtn">Play again</button>
+                <button class="start ghost" id="backBtn">Settings</button>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

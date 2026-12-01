@@ -1,0 +1,397 @@
+:root {
+    --bg: #0b100e;
+    --panel: #121a16;
+    --panel-2: #17211c;
+    --line: #26332c;
+    --ink: #eceadf;
+    --muted: #8ea097;
+    --accent: #b08cf5;
+    --good: #67d8a0;
+    --bad: #e98585;
+    --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Cambria, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+    box-sizing: border-box
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0
+}
+
+body {
+    background:
+        radial-gradient(1200px 600px at 50% -10%, #16221c 0%, transparent 60%),
+        var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    /* same-height, same-width digits, so numbers don't bob or shift */
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    padding: 20px 16px 56px;
+}
+
+main {
+    max-width: 640px;
+    margin: 0 auto
+}
+
+h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 21px;
+    letter-spacing: .01em;
+    margin: 4px 0 18px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+/* ---------- setup ---------- */
+.label {
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 9px;
+}
+
+/* each group is one row of equal columns, so nothing wraps on phones */
+.chips {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 20px
+}
+
+#opChips {
+    --cols: 4
+}
+
+#addChips,
+#mulChips {
+    --cols: 3
+}
+
+.chip {
+    font: inherit;
+    font-size: 14px;
+    background: var(--panel-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 4px;
+    cursor: pointer;
+}
+
+.chip:hover:not(:disabled) {
+    border-color: #3b4d42
+}
+
+.chip:disabled {
+    cursor: default
+}
+
+.chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #170f26;
+    font-weight: 600;
+}
+
+.chip small {
+    display: block;
+    font-size: 11px;
+    opacity: .72;
+    font-weight: 400;
+    margin-top: 1px;
+    white-space: nowrap
+}
+
+.group.off {
+    opacity: .4
+}
+
+.err {
+    color: var(--bad);
+    font-size: 13px;
+    margin: 0 0 10px
+}
+
+.err:empty {
+    display: none
+}
+
+.start {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    background: var(--ink);
+    color: #11170f;
+    border: 0;
+    border-radius: 11px;
+    padding: 15px;
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.start:hover {
+    background: #fff
+}
+
+.credit {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 14px 0 0
+}
+
+.credit a {
+    color: var(--accent)
+}
+
+/* ---------- play ---------- */
+.hud {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px
+}
+
+.stat {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 10px 12px;
+    text-align: center;
+}
+
+.stat .k {
+    font-size: 10px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--muted)
+}
+
+.stat .v {
+    font-family: var(--serif);
+    font-size: 25px;
+    line-height: 1.25;
+    margin-top: 2px
+}
+
+.stat.time .v {
+    color: var(--accent)
+}
+
+.stat.good .v {
+    color: var(--good)
+}
+
+.bar {
+    height: 3px;
+    background: var(--line);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 16px
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    width: 100%
+}
+
+.stage {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 30px 20px 22px;
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.prompt {
+    font-family: var(--serif);
+    font-size: clamp(38px, 11vw, 56px);
+    line-height: 1.2
+}
+
+/* fixed height (line + padding + border) so typing never shifts the layout */
+.entry {
+    margin: 18px auto 0;
+    width: 160px;
+    max-width: 100%;
+    height: calc(1.3em + 6px);
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--line);
+    font-family: var(--serif);
+    font-size: clamp(30px, 8vw, 40px);
+    line-height: 1.3;
+    color: var(--accent);
+}
+
+.pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px
+}
+
+.key {
+    font: inherit;
+    font-family: var(--serif);
+    font-size: 22px;
+    background: var(--panel-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 16px 4px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+/* only on real pointers, so a tapped key doesn't stay lit on phones */
+@media (hover: hover) {
+    .key:hover {
+        background: #1f2c25;
+        border-color: #3f5347
+    }
+}
+
+.key:active {
+    background: #1f2c25
+}
+
+.key.neg {
+    border-color: #3e3159;
+    color: var(--accent)
+}
+
+.key.neg[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #170f26;
+    font-weight: 700
+}
+
+.key.del {
+    font-family: var(--sans);
+    font-size: 18px;
+    color: var(--muted)
+}
+
+.quit {
+    display: block;
+    margin: 16px auto 0;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.kbd-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 14px
+}
+
+/* ---------- results ---------- */
+#results h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 19px;
+    margin: 0
+}
+
+.grid4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 16px 0 4px
+}
+
+.slowest {
+    margin-top: 22px
+}
+
+.slowlist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.slow {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-family: var(--serif);
+    font-size: 15px;
+}
+
+.slow em {
+    font-style: normal;
+    color: var(--accent)
+}
+
+.slow span {
+    color: var(--muted);
+    font-size: 12px;
+    font-family: var(--sans)
+}
+
+.row {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px
+}
+
+.row .start {
+    margin: 0
+}
+
+.ghost {
+    background: var(--panel-2);
+    color: var(--ink);
+    border: 1px solid var(--line)
+}
+
+.ghost:hover {
+    background: #1f2c25
+}
+
+/* ---------- small screens ---------- */
+@media (max-width:520px) {
+    #opChips {
+        --cols: 2
+    }
+
+    .pad {
+        gap: 6px
+    }
+
+    .key {
+        font-size: 20px;
+        padding: 14px 2px
+    }
+
+    .grid4 {
+        grid-template-columns: repeat(2, 1fr)
+    }
+}
