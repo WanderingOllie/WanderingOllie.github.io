@@ -46,8 +46,6 @@ const FUNCTIONS_BY_MODE = {
 // Keyboard keys handed out to the answer buttons (0 and 1 are reserved).
 const NUMBER_KEYS = ['2', '3', '4', '5', '6', '7', '8', '9'];
 
-const CORRECT_PAUSE_MS = 190;
-const WRONG_PAUSE_MS = 1050;
 const CLOCK_TICK_MS = 100;
 
 /** Options picked on the setup screen. */
@@ -60,7 +58,6 @@ const settings = {
 /** Everything about the run in progress. */
 const game = {
     running: false,
-    locked: false,          // true while showing feedback, ignores input
     negative: false,        // the "negate" toggle
     questions: [],          // shuffled queue of { fn, angle }
     current: null,
@@ -72,8 +69,6 @@ const game = {
     startedAt: 0,
     endsAt: 0,
     clockTimer: null,
-    nextQuestionTimer: null,
-    keyBindings: [],        // { key, button } pairs for keyboard input
 };
 
 /* ---------------- Math ---------------- */
@@ -206,9 +201,10 @@ function magnitudesForMode(mode) {
 /**
  * Creates a keypad button with a small keyboard hint in the corner.
  */
-function createKey(hint, label, className, onClick) {
+function createKey(key, hint, label, className, onClick) {
     const button = document.createElement('button');
     button.className = className;
+    button.dataset.key = key;
     button.innerHTML = `<span class="hint" aria-hidden="true">${hint}</span>${label}`;
     button.addEventListener('click', onClick);
     return button;
@@ -225,7 +221,6 @@ function buildKeypad() {
     coreRow.replaceChildren();
     extraRow.replaceChildren();
     actionRow.replaceChildren();
-    game.keyBindings = [];
 
     const byValue = (a, b) => a.value - b.value;
     const shown = magnitudesForMode(settings.mode);
@@ -248,46 +243,32 @@ function buildKeypad() {
     for (const [magnitudes, row] of [[core, coreRow], [extra, extraRow]]) {
         for (const magnitude of magnitudes) {
             const key = keyFor(magnitude);
-            const button = createKey(key, magnitude.label, 'key', () => {
+            row.appendChild(createKey(key, key, magnitude.label, 'key', () => {
                 submitGuess({ isUndefined: false, label: magnitude.label, isNegative: game.negative });
-            });
-            row.appendChild(button);
-            game.keyBindings.push({ key, button });
+            }));
         }
     }
 
-    const negateButton = createKey('&minus;', '&plusmn; negate', 'key neg', toggleNegative);
+    const negateButton = createKey('-', '&minus;', '&plusmn; negate', 'key neg', toggleNegative);
     negateButton.id = 'negBtn';
     negateButton.setAttribute('aria-pressed', 'false');
     actionRow.appendChild(negateButton);
 
-    const undefinedButton = createKey('U', 'undefined', 'key undef', () => {
+    actionRow.appendChild(createKey('u', 'U', 'undefined', 'key undef', () => {
         submitGuess({ isUndefined: true });
-    });
-    actionRow.appendChild(undefinedButton);
-    game.keyBindings.push({ key: 'u', button: undefinedButton });
+    }));
 }
 
 /**
- * Enables or disables every keypad button.
- */
-function setKeypadDisabled(disabled) {
-    for (const button of document.querySelectorAll('.pad .key')) {
-        button.disabled = disabled;
-    }
-}
-
-/**
- * Sets the negate toggle and updates its button and hint text.
+ * Sets the negate toggle and lights its button.
  */
 function setNegative(negative) {
     game.negative = negative;
-    document.getElementById('negBtn')?.setAttribute('aria-pressed', String(negative));
-    document.getElementById('sgn').innerHTML = negative ? 'answer will be <b>negative</b>' : '';
+    document.getElementById('negBtn').setAttribute('aria-pressed', String(negative));
 }
 
 function toggleNegative() {
-    if (!game.locked) {
+    if (game.running) {
         setNegative(!game.negative);
     }
 }
@@ -316,7 +297,7 @@ function refillQuestions() {
 }
 
 /**
- * Shows the next question and unlocks the keypad.
+ * Shows the next question.
  */
 function showNextQuestion() {
     if (game.questions.length === 0) {
@@ -327,22 +308,7 @@ function showNextQuestion() {
     const { fn, angle } = game.current;
     document.getElementById('prompt').innerHTML =
         `<span class="fn">${fn}</span>(${angleToHtml(angle, settings.unit)})`;
-
-    showFeedback('', '');
     setNegative(false);
-    game.locked = false;
-    setKeypadDisabled(false);
-}
-
-/**
- * Colors the stage and shows the verdict text.
- * status is 'ok', 'no', or '' to clear.
- */
-function showFeedback(status, text) {
-    const verdict = document.getElementById('verdict');
-    document.getElementById('stage').className = `stage ${status}`;
-    verdict.className = `verdict ${status}`;
-    verdict.textContent = text;
 }
 
 /**
@@ -356,10 +322,11 @@ function recordMiss(question, answer) {
 }
 
 /**
- * Grades a guess, shows feedback, and queues the next question.
+ * Grades a guess and moves straight on to the next question.
+ * Misses are only shown on the results screen.
  */
 function submitGuess(guess) {
-    if (game.locked || !game.running) {
+    if (!game.running) {
         return;
     }
 
@@ -367,25 +334,17 @@ function submitGuess(guess) {
     const answer = evaluate(fn, angle.degrees);
 
     game.asked++;
-    game.locked = true;
-    setKeypadDisabled(true);
-
-    let pause;
     if (isCorrect(guess, answer)) {
         game.score++;
         game.streak++;
         game.bestStreak = Math.max(game.bestStreak, game.streak);
-        showFeedback('ok', '✓');
-        pause = CORRECT_PAUSE_MS;
     } else {
         game.streak = 0;
         recordMiss(game.current, answer);
-        showFeedback('no', `= ${answerToText(answer)}`);
-        pause = WRONG_PAUSE_MS;
     }
 
     updateHud();
-    game.nextQuestionTimer = setTimeout(showNextQuestion, pause);
+    showNextQuestion();
 }
 
 function updateHud() {
@@ -410,11 +369,6 @@ function updateClock() {
     }
 }
 
-function stopTimers() {
-    clearInterval(game.clockTimer);
-    clearTimeout(game.nextQuestionTimer);
-}
-
 /* ---------------- Screens ---------------- */
 
 /**
@@ -434,7 +388,7 @@ function isScreenShown(name) {
  * Resets the game and starts a new timed run.
  */
 function startRun() {
-    stopTimers();
+    clearInterval(game.clockTimer);
 
     game.running = true;
     game.score = 0;
@@ -460,9 +414,11 @@ function startRun() {
  * Stops the run and fills in the results screen.
  */
 function finishRun() {
-    stopTimers();
+    if (!game.running) {
+        return;
+    }
+    clearInterval(game.clockTimer);
     game.running = false;
-    game.locked = true;
     showScreen('results');
 
     // Use time actually played, so ending early doesn't skew the rate
@@ -528,10 +484,11 @@ function handleKeydown(event) {
         return;
     }
 
-    const binding = game.keyBindings.find(b => b.key === key);
-    if (binding && !binding.button.disabled) {
+    // Digits and U press the keypad button labelled with that key
+    const button = /^[0-9u]$/.test(key) && document.querySelector(`.pad .key[data-key="${key}"]`);
+    if (button) {
         event.preventDefault();
-        binding.button.click();
+        button.click();
     }
 }
 
@@ -546,5 +503,9 @@ document.getElementById('againBtn').addEventListener('click', startRun);
 document.getElementById('quitBtn').addEventListener('click', finishRun);
 document.getElementById('backBtn').addEventListener('click', () => showScreen('setup'));
 document.addEventListener('keydown', handleKeydown);
-
-buildKeypad();
+// Keep focus off the keypad, so Enter/Space can't re-press the last key clicked
+document.getElementById('play').addEventListener('mousedown', event => {
+    if (event.target.closest('.key')) {
+        event.preventDefault();
+    }
+});
