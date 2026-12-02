@@ -395,3 +395,27 @@ h1 {
         grid-template-columns: repeat(2, 1fr)
     }
 }
+/* very narrow phones (e.g. iPhone SE): keep "11–25 × 11–99" clear of the pill's curved ends */
+@media (max-width:359px) {
+    .chips {
+        gap: 6px
+    }
+
+    .chip small {
+        font-size: 10px;
+        letter-spacing: -.02em
+    }
+}
+
+/* phones: trade a little page/card padding for chip width, so range labels
+   keep clear of the pills' curved ends */
+@media (max-width:400px) {
+    body {
+        padding-left: 12px;
+        padding-right: 12px
+    }
+
+    .card {
+        padding: 20px 14px
+    }
+}

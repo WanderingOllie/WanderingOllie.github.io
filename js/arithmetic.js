@@ -2,7 +2,7 @@ const STORAGE_KEY = 'arithmeticDrill.settings';
 
 /**
  * Operand ranges for each preset, as [aMin, aMax, bMin, bMax].
- * "standard" matches Zetamac's defaults.
+ * Addition's "standard" matches Zetamac's default.
  */
 const ADD_LEVELS = {
     easy: [2, 20, 2, 20],
@@ -11,9 +11,9 @@ const ADD_LEVELS = {
 };
 
 const MUL_LEVELS = {
-    tables: [2, 12, 2, 12],
-    standard: [2, 12, 2, 100],
-    hard: [2, 25, 2, 100],
+    tables:   [2, 20,  2, 20],
+    standard: [2, 20,  2, 100],
+    hard:     [11, 25, 11, 99],
 };
 
 // With negatives on, each operand independently flips sign this often
