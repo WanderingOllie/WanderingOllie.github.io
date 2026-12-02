@@ -16,14 +16,30 @@ const MUL_LEVELS = {
     hard:     [11, 25, 11, 99],
 };
 
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const percentsUpTo = (max, keep = () => true) =>
+    Array.from({ length: max }, (_, i) => i + 1).filter(keep);
+
+/**
+ * Percentages for each preset, and the largest number they're taken of.
+ * Standard keeps percentages that are even or multiples of 5 (so the number
+ * isn't always a round hundred), plus the useful low odd ones: 1, 3, 7, 9.
+ */
+const PCT_LEVELS = {
+    easy: { percents: [10, 20, 25, 50, 75], max: 200 },
+    standard: { percents: percentsUpTo(99, p => gcd(p, 100) > 1 || [1, 3, 7, 9].includes(p)), max: 500 },
+    hard: { percents: percentsUpTo(200), max: 1000 },
+};
+
 // With negatives on, each operand independently flips sign this often
 const NEGATIVE_CHANCE = 0.3;
 
 const DEFAULT_SETTINGS = {
     seconds: 60,
-    ops: { add: true, sub: true, mul: true, div: true },
+    ops: { add: true, sub: true, mul: true, div: true, pct: false },
     addLevel: 'standard',
     mulLevel: 'standard',
+    pctLevel: 'standard',
     negatives: false,
 };
 
@@ -57,6 +73,7 @@ function loadSettings() {
             Object.assign(fresh.ops, saved.ops);
             if (saved.addLevel in ADD_LEVELS) fresh.addLevel = saved.addLevel;
             if (saved.mulLevel in MUL_LEVELS) fresh.mulLevel = saved.mulLevel;
+            if (saved.pctLevel in PCT_LEVELS) fresh.pctLevel = saved.pctLevel;
             fresh.negatives = saved.negatives === true;
         }
     } catch {
@@ -98,11 +115,13 @@ function renderSettings() {
     setPressed('opChips', data => ops[data.op]);
     setPressed('addChips', data => data.level === settings.addLevel);
     setPressed('mulChips', data => data.level === settings.mulLevel);
+    setPressed('pctChips', data => data.level === settings.pctLevel);
     setPressed('negChips', data => (data.neg === 'on') === settings.negatives);
     setPressed('timeChips', data => Number(data.secs) === settings.seconds);
 
     setGroupEnabled('addGroup', ops.add || ops.sub);
     setGroupEnabled('mulGroup', ops.mul || ops.div);
+    setGroupEnabled('pctGroup', ops.pct);
 }
 
 /**
@@ -153,6 +172,9 @@ function formatNumber(n, wrapNegative = false) {
  * Every preset starts at 2 or more, so division never hits zero.
  */
 function makeProblem(op) {
+    if (op === 'pct') {
+        return makePercentProblem();
+    }
     const isAddFamily = op === 'add' || op === 'sub';
     const [a1, a2, b1, b2] = isAddFamily ? ADD_LEVELS[settings.addLevel] : MUL_LEVELS[settings.mulLevel];
     const a = randomOperand(a1, a2);
@@ -169,6 +191,18 @@ function makeProblem(op) {
         text: `${formatNumber(left)} ${symbol} ${formatNumber(right, true)}`,
         answer,
     };
+}
+
+/**
+ * Builds "p% of y", picking y so the answer is always a whole number.
+ */
+function makePercentProblem() {
+    const { percents, max } = PCT_LEVELS[settings.pctLevel];
+    const p = percents[Math.floor(Math.random() * percents.length)];
+    // Smallest number p% of which is whole, e.g. 16% → multiples of 25
+    const step = 100 / gcd(p, 100);
+    const y = step * randomOperand(1, Math.floor(max / step));
+    return { text: `${p}% of ${formatNumber(y)}`, answer: p * y / 100 };
 }
 
 /**
@@ -405,6 +439,7 @@ function handleKeydown(event) {
 onChipTap('opChips', data => { settings.ops[data.op] = !settings.ops[data.op]; });
 onChipTap('addChips', data => { settings.addLevel = data.level; });
 onChipTap('mulChips', data => { settings.mulLevel = data.level; });
+onChipTap('pctChips', data => { settings.pctLevel = data.level; });
 onChipTap('negChips', data => { settings.negatives = data.neg === 'on'; });
 onChipTap('timeChips', data => { settings.seconds = Number(data.secs); });
 

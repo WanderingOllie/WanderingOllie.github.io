@@ -76,8 +76,14 @@ h1 {
     --cols: 4
 }
 
+/* percentages sit on their own full-width row under the four operations */
+#opChips [data-op="pct"] {
+    grid-column: 1 / -1
+}
+
 #addChips,
-#mulChips {
+#mulChips,
+#pctChips {
     --cols: 3
 }
 
@@ -92,7 +98,7 @@ h1 {
     cursor: pointer;
 }
 
-.chip:hover:not(:disabled) {
+.chip:hover:not(:disabled):not([aria-pressed="true"]) {
     border-color: #3b4d42
 }
 
